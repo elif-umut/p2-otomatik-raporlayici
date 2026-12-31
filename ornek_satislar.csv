@@ -1,0 +1,12 @@
+siparis_no,tarih,urun,kategori,adet,birim_fiyat,sehir
+1001,2026-12-01,Klavye,Elektronik,2,450,Adana
+1002,2026-12-01,Mouse,Elektronik,1,250,İstanbul
+1002,2026-12-01,Mouse,Elektronik,1,250,İstanbul
+1003,2026-12-02,Defter,Kırtasiye,5,60,Ankara
+1004,2026-12-02,Kulaklık,Elektronik,,800,İzmir
+1005,2026-12-03,Tişört,Giyim,3,300,
+1006,2026-12-03,Kalem Seti,Kırtasiye,4,75,Adana
+1007,2026-12-04,Monitör,Elektronik,1,4500,Ankara
+1008,2026-12-04,Hoodie,Giyim,2,700,İstanbul
+1009,2026-12-05,Termos,Yaşam,,350,Adana
+1010,2026-12-05,Çanta,Giyim,1,500,

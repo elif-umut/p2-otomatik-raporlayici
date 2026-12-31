@@ -1,0 +1,19 @@
+# 1. Sanal ortam (herkes requirements.txt ile kendi bilgisayarında kurar)
+venv/
+
+# 2. Python'un arka planda ürettiği dosyalar ve kişisel editör ayarın
+__pycache__/
+*.pyc
+.vscode/
+
+# 3. Bu projede API anahtarı yok ama standart güvenlik alışkanlığı
+.env
+
+# 4. Programın ürettiği ve kullanıcının yüklediği çıktılar
+*.xlsx
+*.csv
+*.png
+
+# 5. İSTİSNA: Vitrinde kalmasını istediğimiz dosyalar
+!ornek_satislar.csv
+!demo.png

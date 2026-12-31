@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Otomatik Satış Raporlayıcı</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      padding: 32px 16px;
+    }
+    .kapsayici { max-width: 920px; margin: 0 auto; }
+    .kart {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 24px; margin-bottom: 6px; }
+    .alt-baslik { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+    .yukleme-alani { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    input[type="file"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px;
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      background: #f9fafb;
+    }
+    button, .btn-indir {
+      display: inline-block;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button { background: #2e86ab; color: #fff; }
+    button:disabled { background: #9ca3af; cursor: wait; }
+    .btn-indir { background: #16a34a; color: #fff; margin-top: 16px; }
+    .durum { margin-top: 14px; font-size: 14px; min-height: 20px; }
+    .durum.hata {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .durum.bilgi { color: #374151; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .kpi-etiket { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .kpi-deger { font-size: 20px; font-weight: 700; color: #111827; }
+    .grafik-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .grafik-kart {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+    .grafik-kart img { width: 100%; height: auto; display: block; }
+    #sonuc { display: none; }
+  </style>
+</head>
+<body>
+  <div class="kapsayici">
+    <div class="kart">
+      <h1>Otomatik Satış Raporlayıcı</h1>
+      <p class="alt-baslik">
+        Ham satış CSV dosyanızı yükleyin; çift kayıt temizliği, eksik veri ayrımı,
+        ciro grafikleri ve çok sayfalı Excel raporu saniyeler içinde hazır olsun.
+      </p>
+
+      <div class="yukleme-alani">
+        <input type="file" id="csvDosya" accept=".csv" />
+        <button id="olusturBtn" type="button">Rapor Oluştur</button>
+      </div>
+
+      <div id="durum" class="durum"></div>
+    </div>
+
+    <div id="sonuc" class="kart">
+      <h2>Rapor Özeti</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-etiket">Toplam Ciro</div>
+          <div class="kpi-deger" id="toplamCiro">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-etiket">Temiz Satır</div>
+          <div class="kpi-deger" id="temizSatir">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-etiket">Eksik Kayıt</div>
+          <div class="kpi-deger" id="eksikSatir">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-etiket">Silinen Çift Kayıt</div>
+          <div class="kpi-deger" id="silinenKopya">-</div>
+        </div>
+      </div>
+
+      <a id="excelLink" class="btn-indir" href="#" download="satis_raporu.xlsx">
+        Excel Raporunu İndir (.xlsx)
+      </a>
+
+      <div class="grafik-grid">
+        <div class="grafik-kart">
+          <img id="kategoriGrafik" src="" alt="Kategoriye Göre Toplam Ciro" />
+        </div>
+        <div class="grafik-kart">
+          <img id="sehirGrafik" src="" alt="Şehre Göre Toplam Ciro" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+    const dosyaInput = document.getElementById("csvDosya");
+    const olusturBtn = document.getElementById("olusturBtn");
+    const durumKutusu = document.getElementById("durum");
+    const sonucAlani = document.getElementById("sonuc");
+
+    olusturBtn.addEventListener("click", async () => {
+      sonucAlani.style.display = "none";
+      durumKutusu.className = "durum";
+      durumKutusu.textContent = "";
+
+      const dosya = dosyaInput.files[0];
+      if (!dosya) {
+        durumKutusu.className = "durum hata";
+        durumKutusu.textContent = "Lütfen önce bir CSV dosyası seçin.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("dosya", dosya);
+
+      olusturBtn.disabled = true;
+      durumKutusu.className = "durum bilgi";
+      durumKutusu.textContent = "Rapor hazırlanıyor...";
+
+      try {
+        const yanit = await fetch("/api/rapor-olustur", {
+          method: "POST",
+          body: formData,
+        });
+
+        const veri = await yanit.json();
+
+        if (!yanit.ok) {
+          throw new Error(veri.detail || "Rapor oluşturulamadı.");
+        }
+
+        document.getElementById("toplamCiro").textContent =
+          Number(veri.toplam_ciro).toLocaleString("tr-TR") + " TL";
+        document.getElementById("temizSatir").textContent = veri.temiz_satir;
+        document.getElementById("eksikSatir").textContent = veri.eksik_satir;
+        document.getElementById("silinenKopya").textContent = veri.silinen_kopya;
+
+        document.getElementById("excelLink").href = veri.excel_url;
+        document.getElementById("kategoriGrafik").src = veri.kategori_grafik_url;
+        document.getElementById("sehirGrafik").src = veri.sehir_grafik_url;
+
+        sonucAlani.style.display = "block";
+        durumKutusu.textContent = "";
+      } catch (hata) {
+        durumKutusu.className = "durum hata";
+        durumKutusu.textContent = hata.message;
+      } finally {
+        olusturBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
